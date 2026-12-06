@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!pih3_export.py
+!handler.py
+!workflow.json
+!models-manifest.json
+!verify_image.py

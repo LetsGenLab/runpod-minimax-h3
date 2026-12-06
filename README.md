@@ -1,0 +1,9 @@
+# 5090 test image contract
+
+- Runpod builds this Dockerfile from a separate test branch/endpoint, never a release linked to the existing active endpoint. The resulting immutable image digest must pass the CPU node registration check before renting a GPU.
+- Base: huchukato/comfyui-base:cu130 pinned to its Linux amd64 image digest (CUDA 13.0; inherited image history shows Torch 2.10.0+cu130, not the prior bare-worker experiment’s 2.12.1). ComfyUI, PiFlow, FFmpeg, Python dependencies and the output handler all live in the image. No dependency installation, model downloads or environment copying in the worker startup script.
+- Data: a regional 40 GB network volume mounted at /runpod-volume. Five SHA-256-verified weights total 33,923,797,783 bytes and live under /runpod-volume/models. Provision once in the cloud, ideally using a CPU provisioner in the same region; no files pass through the desktop. The model profile is separate from the build context. Avoid reading and hashing the entire volume on every inference boot.
+- Inference test: scope to one 5090 in an eligible region, max=1, min=0; use the approved 768 × 768 five-second graph, record time to first sampler progress separately from HTTP readiness and compare returned MP4. Abandon at 200 seconds or after 60 seconds without Comfy startup or progress. Report billed startup/provision/compute after reconciliation, not from an estimated balance.
+- Not built or GPU tested yet. Do not claim the CPU or GPU results until the builder/runtime logs verify them.
+
+Layout and upstream source: https://github.com/huchukato/runpod-minimax-h3/tree/3da4e4698abfdc92adeb33972f8b6f852b9f0c86 (upstream README declares MIT). This variant reuses the prebuilt image and separate Serverless entrypoint design, but not the upstream full manifest, ForgeHub preset sync, TensorRT/SAM or cold-worker volume population. Use supported model licenses and regional constraints.
